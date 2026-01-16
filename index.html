@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跑步节奏面板</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --card: rgba(255, 255, 255, 0.06);
+      --panel: rgba(255, 255, 255, 0.08);
+      --primary: #6cf0c2;
+      --primary-strong: #45cf9e;
+      --text: #f5f8ff;
+      --muted: #9fb3c8;
+      --accent: #ffa66c;
+      --danger: #ff6b81;
+      --shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+      background: radial-gradient(circle at 20% 20%, rgba(108, 240, 194, 0.18), transparent 32%),
+                  radial-gradient(circle at 80% 0%, rgba(255, 166, 108, 0.16), transparent 30%),
+                  var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--text);
+    }
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+
+    header.hero {
+      padding: 28px 24px;
+      background: linear-gradient(135deg, rgba(108, 240, 194, 0.25), rgba(255, 166, 108, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header.hero::after {
+      content: "";
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 60%);
+      right: -80px;
+      top: -100px;
+      transform: rotate(-10deg);
+    }
+
+    .hero .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .hero h1 {
+      margin: 10px 0 6px;
+      font-size: 32px;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    .hero p {
+      margin: 4px 0 14px;
+      color: var(--muted);
+      max-width: 720px;
+      line-height: 1.5;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      position: relative;
+      z-index: 1;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    button.primary {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(120deg, var(--primary), var(--primary-strong));
+      color: #0b132b;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      box-shadow: 0 10px 30px rgba(108, 240, 194, 0.35);
+    }
+
+    button.secondary {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    button.primary:hover, button.secondary:hover {
+      transform: translateY(-1px);
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid.stats {
+      margin-top: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius);
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--muted);
+      letter-spacing: 0.2px;
+    }
+
+    .metric-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .metric-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .progress {
+      margin-top: 10px;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0;
+      transition: width 0.3s ease;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input, select, textarea {
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      outline: none;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+      grid-column: 1 / -1;
+    }
+
+    .history {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .history-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 14px;
+      background: var(--panel);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      align-items: center;
+    }
+
+    .history-item strong {
+      font-size: 16px;
+    }
+
+    .history-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .empty {
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .mini {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .danger {
+      color: var(--danger);
+      border-color: rgba(255, 107, 129, 0.3);
+    }
+
+    .helper-text {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .plan {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .plan-item {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .plan-item h4 {
+      margin: 0 0 4px;
+      font-size: 15px;
+    }
+
+    .plan-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 720px) {
+      header.hero {
+        padding: 24px 18px;
+      }
+      .history-item {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="tag">跑步小程序 · 保持节奏</div>
+      <h1>本周跑了多少？看一眼就知道</h1>
+      <p>记录每一次跑步、计算配速并跟踪本周目标。数据存储在浏览器本地，不会被上传。</p>
+      <div class="hero-actions">
+        <button class="primary" id="scroll-to-form">记录一次训练</button>
+        <button class="secondary" id="reset-data">重置为示例数据</button>
+      </div>
+    </header>
+
+    <section class="grid stats">
+      <div class="card">
+        <h3>本周累计</h3>
+        <div class="metric-value" id="weekly-distance">0 km</div>
+        <div class="metric-sub" id="weekly-pace">平均配速 0'00"</div>
+        <div class="progress"><span id="progress-bar"></span></div>
+        <div class="helper-text">目标：<input type="number" min="1" step="1" id="goal-input" value="20" style="width:80px;"> km / 周</div>
+      </div>
+      <div class="card">
+        <h3>历史总跑量</h3>
+        <div class="metric-value" id="total-distance">0 km</div>
+        <div class="metric-sub" id="longest-run">最长单次 0 km</div>
+      </div>
+      <div class="card">
+        <h3>平均配速</h3>
+        <div class="metric-value" id="avg-pace">0'00"</div>
+        <div class="metric-sub">最近 7 天计算</div>
+      </div>
+      <div class="card">
+        <h3>今日状态</h3>
+        <div class="metric-value" id="today-plan">休息日</div>
+        <div class="metric-sub" id="plan-desc">添加一次训练，看看本周进度</div>
+      </div>
+    </section>
+
+    <section class="card" id="form-card" style="margin-top: 22px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h3>记录一次训练</h3>
+          <div class="pill">数据即时保存</div>
+        </div>
+        <div class="controls">
+          <button class="mini" id="fill-easy">+ 5km 轻松跑</button>
+          <button class="mini" id="fill-tempo">+ 8km 节奏跑</button>
+        </div>
+      </div>
+
+      <form id="run-form">
+        <label>
+          日期
+          <input type="date" id="date" required>
+        </label>
+        <label>
+          距离 (公里)
+          <input type="number" id="distance" min="0.5" step="0.1" placeholder="例如 5.0" required>
+        </label>
+        <label>
+          用时（分钟）
+          <input type="number" id="minutes" min="0" step="1" placeholder="30" required>
+        </label>
+        <label>
+          额外秒数
+          <input type="number" id="seconds" min="0" max="59" step="1" placeholder="15">
+        </label>
+        <label>
+          类型
+          <select id="intensity">
+            <option value="轻松跑">轻松跑</option>
+            <option value="节奏跑">节奏跑</option>
+            <option value="间歇跑">间歇跑</option>
+            <option value="长距离">长距离</option>
+          </select>
+        </label>
+        <label>
+          简单备注
+          <textarea id="note" placeholder="天气、路线、感受..."></textarea>
+        </label>
+        <div style="grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="submit" class="primary">保存训练</button>
+          <span class="helper-text">提示：距离与用时决定配速，最小单位 0.1km / 1 秒。</span>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" style="margin-top: 20px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h3>跑步记录</h3>
+          <div class="pill">按时间倒序 · 点击删除可撤销</div>
+        </div>
+        <div class="controls">
+          <button class="mini" id="filter-week">仅看本周</button>
+          <button class="mini" id="filter-all">全部记录</button>
+        </div>
+      </div>
+      <div class="history" id="history"></div>
+    </section>
+
+    <section class="card" style="margin-top: 20px;">
+      <h3>训练建议</h3>
+      <div class="plan" id="plan-suggestions"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "run-log-v1";
+
+    const state = {
+      runs: [],
+      weeklyGoal: 20,
+      filter: "all",
+    };
+
+    const elements = {
+      weeklyDistance: document.getElementById("weekly-distance"),
+      weeklyPace: document.getElementById("weekly-pace"),
+      progressBar: document.getElementById("progress-bar"),
+      totalDistance: document.getElementById("total-distance"),
+      longestRun: document.getElementById("longest-run"),
+      avgPace: document.getElementById("avg-pace"),
+      todayPlan: document.getElementById("today-plan"),
+      planDesc: document.getElementById("plan-desc"),
+      history: document.getElementById("history"),
+      form: document.getElementById("run-form"),
+      date: document.getElementById("date"),
+      distance: document.getElementById("distance"),
+      minutes: document.getElementById("minutes"),
+      seconds: document.getElementById("seconds"),
+      intensity: document.getElementById("intensity"),
+      note: document.getElementById("note"),
+      goalInput: document.getElementById("goal-input"),
+      filterWeek: document.getElementById("filter-week"),
+      filterAll: document.getElementById("filter-all"),
+      scrollToForm: document.getElementById("scroll-to-form"),
+      resetData: document.getElementById("reset-data"),
+      fillEasy: document.getElementById("fill-easy"),
+      fillTempo: document.getElementById("fill-tempo"),
+      planSuggestions: document.getElementById("plan-suggestions"),
+    };
+
+    const toTwoDigits = (num) => num.toString().padStart(2, "0");
+
+    const formatDate = (iso) => {
+      const date = new Date(iso + "T00:00:00");
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+      return `${toTwoDigits(month)}-${toTwoDigits(day)}`;
+    };
+
+    const formatPace = (secondsPerKm) => {
+      if (!secondsPerKm || !Number.isFinite(secondsPerKm)) return "0'00\"";
+      const minutes = Math.floor(secondsPerKm / 60);
+      const seconds = Math.round(secondsPerKm % 60);
+      return `${minutes}'${toTwoDigits(seconds)}"`;
+    };
+
+    const todayISO = () => {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      return d.toISOString().slice(0, 10);
+    };
+
+    const startOfWeek = (date) => {
+      const d = new Date(date);
+      const day = d.getDay() || 7; // Monday = 1 ... Sunday = 7
+      if (day !== 1) d.setDate(d.getDate() - (day - 1));
+      d.setHours(0, 0, 0, 0);
+      return d;
+    };
+
+    const loadState = () => {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        seedSampleData();
+        return;
+      }
+      try {
+        const saved = JSON.parse(raw);
+        state.runs = saved.runs || [];
+        state.weeklyGoal = saved.weeklyGoal || 20;
+      } catch (err) {
+        console.error("无法读取存储，使用示例数据", err);
+        seedSampleData();
+      }
+    };
+
+    const saveState = () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        runs: state.runs,
+        weeklyGoal: state.weeklyGoal,
+      }));
+    };
+
+    const seedSampleData = () => {
+      const now = new Date();
+      const iso = (offset) => {
+        const d = new Date(now);
+        d.setDate(d.getDate() + offset);
+        return d.toISOString().slice(0, 10);
+      };
+
+      state.runs = [
+        { id: crypto.randomUUID(), date: iso(-1), distance: 5.2, seconds: 30 * 60 + 15, intensity: "轻松跑", note: "河边慢跑，放松双腿" },
+        { id: crypto.randomUUID(), date: iso(-3), distance: 10.0, seconds: 54 * 60 + 8, intensity: "节奏跑", note: "配速稳定在 5:25" },
+        { id: crypto.randomUUID(), date: iso(-6), distance: 12.5, seconds: 75 * 60 + 30, intensity: "长距离", note: "公园 3 圈，注意补给" },
+      ];
+      state.weeklyGoal = 20;
+      saveState();
+    };
+
+    const computeStats = () => {
+      const weekStart = startOfWeek(new Date());
+      let weeklyDistance = 0;
+      let weeklySeconds = 0;
+      let totalDistance = 0;
+      let longestRun = 0;
+
+      const last7Days = [];
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const sevenDaysAgo = new Date(now);
+      sevenDaysAgo.setDate(now.getDate() - 6);
+
+      state.runs.forEach(run => {
+        const runDate = new Date(run.date + "T00:00:00");
+        totalDistance += run.distance;
+        if (run.distance > longestRun) longestRun = run.distance;
+
+        if (runDate >= weekStart) {
+          weeklyDistance += run.distance;
+          weeklySeconds += run.seconds;
+        }
+        if (runDate >= sevenDaysAgo && runDate <= now) {
+          last7Days.push(run);
+        }
+      });
+
+      const avgPaceSeconds = last7Days.length
+        ? last7Days.reduce((s, r) => s + r.seconds, 0) / last7Days.reduce((s, r) => s + r.distance, 0)
+        : 0;
+
+      return {
+        weeklyDistance,
+        weeklySeconds,
+        totalDistance,
+        longestRun,
+        avgPaceSeconds,
+      };
+    };
+
+    const renderSummary = () => {
+      const { weeklyDistance, weeklySeconds, totalDistance, longestRun, avgPaceSeconds } = computeStats();
+
+      elements.weeklyDistance.textContent = `${weeklyDistance.toFixed(1)} km`;
+      const weeklyPace = weeklyDistance > 0 ? weeklySeconds / weeklyDistance : 0;
+      elements.weeklyPace.textContent = `平均配速 ${formatPace(weeklyPace)}`;
+
+      const progress = state.weeklyGoal > 0 ? Math.min(weeklyDistance / state.weeklyGoal, 1) * 100 : 0;
+      elements.progressBar.style.width = `${progress}%`;
+      elements.goalInput.value = state.weeklyGoal;
+
+      elements.totalDistance.textContent = `${totalDistance.toFixed(1)} km`;
+      elements.longestRun.textContent = `最长单次 ${longestRun.toFixed(1)} km`;
+      elements.avgPace.textContent = formatPace(avgPaceSeconds);
+
+      const today = todayISO();
+      const todayRuns = state.runs.filter(r => r.date === today);
+      if (todayRuns.length) {
+        const todayDistance = todayRuns.reduce((s, r) => s + r.distance, 0);
+        elements.todayPlan.textContent = `${todayDistance.toFixed(1)} km 已完成`;
+        elements.planDesc.textContent = "今日已安排跑步，注意拉伸和补水";
+      } else if (weeklyDistance < state.weeklyGoal) {
+        const remaining = Math.max(state.weeklyGoal - weeklyDistance, 0);
+        elements.todayPlan.textContent = `建议跑 ${remaining >= 5 ? "5-6" : "3-4"} km`;
+        elements.planDesc.textContent = `距离目标还差 ${remaining.toFixed(1)} km，分 1-2 次完成吧`;
+      } else {
+        elements.todayPlan.textContent = "周目标已完成";
+        elements.planDesc.textContent = "可以选择恢复跑或力量训练";
+      }
+    };
+
+    const renderHistory = () => {
+      elements.history.innerHTML = "";
+      const weekStart = startOfWeek(new Date());
+
+      const runs = [...state.runs]
+        .filter(run => state.filter === "week" ? new Date(run.date + "T00:00:00") >= weekStart : true)
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      if (!runs.length) {
+        elements.history.innerHTML = '<div class="empty">还没有记录，先跑起来吧！</div>';
+        return;
+      }
+
+      runs.forEach(run => {
+        const pace = run.seconds / run.distance;
+        const wrapper = document.createElement("div");
+        wrapper.className = "history-item";
+        wrapper.innerHTML = `
+          <div>
+            <strong>${formatDate(run.date)} · ${run.distance.toFixed(1)} km</strong>
+            <div class="history-meta">
+              <span class="pill">${run.intensity}</span>
+              <span>用时 ${Math.floor(run.seconds / 60)}'${toTwoDigits(run.seconds % 60)}"</span>
+              <span>配速 ${formatPace(pace)}</span>
+              ${run.note ? `<span>${run.note}</span>` : ""}
+            </div>
+          </div>
+          <button class="mini danger" data-id="${run.id}">删除</button>
+        `;
+        wrapper.querySelector("button").addEventListener("click", () => {
+          state.runs = state.runs.filter(r => r.id !== run.id);
+          saveState();
+          render();
+        });
+        elements.history.appendChild(wrapper);
+      });
+    };
+
+    const renderPlan = () => {
+      const { weeklyDistance } = computeStats();
+      const remaining = Math.max(state.weeklyGoal - weeklyDistance, 0);
+      const plan = [];
+
+      if (remaining > 0) {
+        plan.push({ title: "补足周目标", text: `剩余 ${remaining.toFixed(1)} km，可拆成两次 ${Math.max(remaining / 2, 3).toFixed(1)} km。` });
+      } else {
+        plan.push({ title: "轻松恢复", text: "20-30 分钟轻松跑或步行，保持心率，放松关节。" });
+      }
+
+      plan.push({ title: "力量核心", text: "加入 10-15 分钟核心力量（平板支撑、弓步、深蹲），提升跑姿稳定。" });
+
+      if (weeklyDistance < state.weeklyGoal * 0.6) {
+        plan.push({ title: "配速提示", text: "保持可对话强度，避免一开始就过快，跑后 5 分钟拉伸。" });
+      } else {
+        plan.push({ title: "节奏提升", text: "安排 1 组节奏跑：15-20 分钟，略快于平时配速 15-20 秒/公里。" });
+      }
+
+      elements.planSuggestions.innerHTML = plan.map(item => `
+        <div class="plan-item">
+          <h4>${item.title}</h4>
+          <p>${item.text}</p>
+        </div>
+      `).join("");
+    };
+
+    const render = () => {
+      renderSummary();
+      renderHistory();
+      renderPlan();
+    };
+
+    const addRun = (event) => {
+      event.preventDefault();
+      const date = elements.date.value;
+      const distance = parseFloat(elements.distance.value);
+      const minutes = parseInt(elements.minutes.value, 10);
+      const seconds = parseInt(elements.seconds.value || "0", 10);
+
+      if (!date || Number.isNaN(distance) || Number.isNaN(minutes) || Number.isNaN(seconds)) {
+        alert("请填写完整的日期、距离和用时");
+        return;
+      }
+      if (distance <= 0) {
+        alert("距离需要大于 0");
+        return;
+      }
+      const totalSeconds = minutes * 60 + seconds;
+      if (totalSeconds <= 0) {
+        alert("用时需要大于 0");
+        return;
+      }
+
+      state.runs.push({
+        id: crypto.randomUUID(),
+        date,
+        distance,
+        seconds: totalSeconds,
+        intensity: elements.intensity.value,
+        note: elements.note.value.trim(),
+      });
+
+      saveState();
+      render();
+      elements.form.reset();
+      elements.date.value = todayISO();
+    };
+
+    const setPrefill = (distance, minutesPerKm) => {
+      elements.distance.value = distance.toFixed(1);
+      const totalSeconds = Math.round(distance * minutesPerKm * 60);
+      elements.minutes.value = Math.floor(totalSeconds / 60);
+      elements.seconds.value = totalSeconds % 60;
+    };
+
+    const attachEvents = () => {
+      elements.form.addEventListener("submit", addRun);
+      elements.goalInput.addEventListener("change", () => {
+        const goal = Math.max(parseInt(elements.goalInput.value || "0", 10), 1);
+        state.weeklyGoal = goal;
+        saveState();
+        renderSummary();
+      });
+      elements.filterWeek.addEventListener("click", () => {
+        state.filter = "week";
+        renderHistory();
+      });
+      elements.filterAll.addEventListener("click", () => {
+        state.filter = "all";
+        renderHistory();
+      });
+      elements.scrollToForm.addEventListener("click", () => {
+        document.getElementById("form-card").scrollIntoView({ behavior: "smooth" });
+      });
+      elements.resetData.addEventListener("click", () => {
+        if (confirm("将清空当前记录并加载示例数据，确定吗？")) {
+          seedSampleData();
+          loadState();
+          render();
+        }
+      });
+      elements.fillEasy.addEventListener("click", () => setPrefill(5, 6));
+      elements.fillTempo.addEventListener("click", () => setPrefill(8, 5.5));
+    };
+
+    const init = () => {
+      elements.date.value = todayISO();
+      loadState();
+      attachEvents();
+      render();
+    };
+
+    init();
+  </script>
+</body>
+</html>
